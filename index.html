@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Goals Board</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE: calm, encouraging, readable from across a room.
+   IDEA: the Time Timer desk clock: white face, tick ring, a colored disk that shrinks.
+   PICTURE: one big dial for the next deadline, smaller dials for the rest.
+   COLOUR and TYPE: white face on soft paper; disk hue slides blue to purple to red. Archivo + Inter.
+   LAYOUT: big dial and readout first, grid of dials below, edit panel on demand. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0f1420);--face:light-dark(#ffffff,#1a2030);--ink:light-dark(#121826,#eef1f6);--mute:light-dark(#5b6476,#9aa3b5);--line:light-dark(#d6dbe5,#2c3447);--btn:light-dark(#121826,#eef1f6);--btnink:light-dark(#fff,#121826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Archivo,system-ui,sans-serif}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--face);color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f7bf5;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.05;font-weight:800}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:center;background:var(--face);border-radius:28px;padding:clamp(18px,4vw,48px);box-shadow:0 1px 0 var(--line),0 20px 50px -30px rgba(10,20,40,.35)}
+.hero .dial{width:100%;max-width:460px;margin:0 auto}
+.hero .lab{color:var(--mute);font-weight:600;margin:0 0 6px}
+.hero h2{margin:0 0 14px;font-size:clamp(28px,4.4vw,48px);line-height:1.05;text-wrap:balance}
+.big{display:flex;gap:clamp(10px,2vw,22px);flex-wrap:wrap}
+.big div{display:flex;align-items:baseline;gap:6px}
+.big div+div{border-left:3px solid var(--line);padding-left:clamp(12px,2vw,22px)}
+.big .num{display:inline;font-size:clamp(36px,6vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.big small{color:var(--mute);font-weight:700;font-size:clamp(16px,2vw,22px)}
+.due{margin-top:14px;color:var(--mute)}
+.last{display:inline-block;background:#ff4a1c;color:#fff;font:800 clamp(18px,2.4vw,24px)/1 Archivo,sans-serif;letter-spacing:.02em;padding:8px 14px;border-radius:999px;margin-bottom:12px;animation:pulse 1.6s ease-in-out infinite}
+.last.sm{font-size:14px;padding:5px 10px;margin:6px 0 0}
+.card.urgent{box-shadow:0 0 0 3px #ff4a1c}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,74,28,.25)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:22px}
+.card{background:var(--face);border-radius:22px;padding:16px;text-align:center;box-shadow:0 1px 0 var(--line);position:relative}
+.card .dial{max-width:190px}
+.star{position:absolute;top:8px;right:8px;width:44px;min-height:44px;padding:0;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);border-radius:50%}
+.star.on{color:#f5b800}
+.star,.chk,.ics,#panel{display:none!important}.star.on{display:block!important;pointer-events:none}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#2fa84f}
+.card.overdue{box-shadow:0 0 0 3px #e5322d}.card.overdue .left{color:#e5322d;font-size:20px}
+.last.od{background:#e5322d;animation:none;margin:0 0 6px}
+.donebox{margin-top:22px;background:var(--face);border-radius:18px;padding:6px 18px}
+.donebox summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border-top:1px solid var(--line);padding:2px 0}
+.drow .chk{margin:0}.dn{text-decoration:line-through;color:var(--mute);flex:1 1 200px}.dw{color:var(--mute);font-size:14px}
+.hero{position:relative}
+.card.wk{outline:2px dashed var(--line);outline-offset:-6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.card .dial{width:100%;margin:0 auto 8px}
+.card h3{margin:0;font:700 calc(18px*var(--k,1))/1.2 Archivo,sans-serif;text-wrap:balance}
+.card .left{font:800 calc(28px*var(--k,1))/1.2 Archivo,sans-serif;font-variant-numeric:tabular-nums;margin-top:4px}
+.card .left.mo{font-size:calc(18px*var(--k,1));text-wrap:balance}
+.card .when{color:var(--mute);font-size:14px}
+.card.past{opacity:.55}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+.panel{position:fixed;inset:0;background:rgba(8,12,20,.55);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:5}
+.panel.on{display:flex}
+.sheet{background:var(--face);color:var(--ink);border-radius:22px;padding:20px;width:min(680px,100%);margin-top:4vh}
+.sheet h2{margin:0 0 4px;font-size:24px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 86px 44px;gap:8px;margin:10px 0;align-items:center}
+.row label{font-size:14px;display:flex;gap:6px;align-items:center}.row input[type=checkbox]{width:22px;min-height:22px}
+.row input,.sheet select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.row button{padding:0;width:44px}
+.sheet .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px}
+.msg{min-height:22px;color:var(--mute);font-size:14px;margin-top:8px}
+body.kiosk .top,body.kiosk .note{display:none}
+@media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center}.big{justify-content:center}.hero .dial{max-width:320px}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:10px;border-bottom:1px solid var(--line)}.row input:first-child{grid-column:1/-1}}
+</style></head>
+<body><div id="app"><p style="padding:24px">Loading your countdown…</p></div>
+<script type="application/json" id="state">{"span":60,"items":[{"id":"w1","name":"Portal and email check","date":"2026-12-08","time":"00:00","weekly":true,"star":false},{"id":"m1","name":"MSU personal statement","date":"2026-12-09","time":"23:59","weekly":false,"star":true},{"id":"b1","name":"Blair non-music application items uploaded","date":"2026-12-18","time":"23:59","weekly":false,"star":false},{"id":"b2","name":"Blair prescreen goal date","date":"2026-12-18","time":"23:59","weekly":false,"star":false},{"id":"b3","name":"Blair prescreen uploads","date":"2026-12-27","time":"23:59","weekly":false,"star":false},{"id":"p1","name":"Peabody recs","date":"2027-01-01","time":"23:59","weekly":false,"star":false},{"id":"u1","name":"UNCG Honors app essay","date":"2027-03-01","time":"23:59","weekly":false,"star":false}]}</script>
+<script>
+{
+const SRC = document.currentScript.textContent;
+const CSS = document.getElementById('css').textContent;
+const HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Goals Board</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">';
+let state = JSON.parse(document.getElementById('state').textContent);
+// Read-only board: the list lives in goals.json (updated from the phones); re-check every 5 minutes
+let lastLoad = 0, loadOk = true;
+async function refresh() {
+  try { const r = await fetch('goals.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) throw 0; const s = await r.json(); if (s && Array.isArray(s.items)) { state = s; lastLoad = Date.now(); loadOk = true; } }
+  catch (e) { loadOk = false; }
+}
+let art = null, dl = null;
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const due = it => { const [y,m,d] = it.date.split('-').map(Number); const [h,mi] = (it.time||'23:59').split(':').map(Number); let t = new Date(y, m-1, d, h, mi);
+  if (it.weekly) { while (t.getTime() <= Date.now()) t.setDate(t.getDate()+7); } return t; };
+// Colors follow the day count shown (a partial day counts as a full day)
+const color = x => { if (x < 1) return '#e5322d'; const d = Math.ceil(x - 1e-9); return d < 3 ? '#ff5722' : d < 7 ? '#f5b800' : d < 30 ? '#8fd16a' : '#2fa84f'; };
+
+// Time Timer style: numbers run counterclockwise from 0 at the top; the disk covers 0 → days left.
+function dialSVG(daysLeft, span, px) {
+  const C = 100, col = color(daysLeft);
+  let left = daysLeft, unit = 'days', step; const big = px >= 190;
+  if (daysLeft > 0 && daysLeft < 1/24) { left = daysLeft*1440; span = 60; unit = 'minutes'; step = big?5:15; }
+  else if (daysLeft > 0 && daysLeft < 1) { left = daysLeft*24; span = 24; unit = 'hours'; step = big?2:6; }
+  else { const F = [[7,1,1],[14,2,2],[30,5,10],[60,10,20],[90,15,30],[120,20,40],[180,30,60],[365,60,90]]; const r = F.find(x => daysLeft <= x[0]) || F[F.length-1]; span = r[0]; step = big ? r[1] : r[2]; }
+  const f = Math.max(0, Math.min(1, left/span));
+  // Center label: whole units left, in the same unit the face numbers use
+  const hubN = Math.max(0, unit==='days' ? Math.ceil(left - 1e-9) : Math.floor(left)), hubU = (unit==='minutes' ? 'Min' : unit[0].toUpperCase()+unit.slice(1, hubN===1 ? -1 : undefined));
+  let ticks = '';
+  const n = span <= 14 ? span*4 : span === 365 ? 73 : 60;
+  for (let i = 0; i < n; i++) { const a = -i*2*Math.PI/n, v = i*span/n, long = Math.abs(v/step - Math.round(v/step)) < 1e-6, r1 = long?80:86;
+    ticks += `<line x1="${C+r1*Math.sin(a)}" y1="${C-r1*Math.cos(a)}" x2="${C+92*Math.sin(a)}" y2="${C-92*Math.cos(a)}" stroke="currentColor" stroke-opacity="${long?.6:.25}" stroke-width="${long?2:1}"/>`; }
+  let nums = ''; const fs = px >= 190 ? 13 : 18;
+  for (let v = 0; v < span - step*0.5; v += step) { const a = -v/span*2*Math.PI;
+    nums += `<text x="${C+106*Math.sin(a)}" y="${C-106*Math.cos(a)}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="currentColor" fill-opacity=".7" font-family="Archivo,sans-serif">${Math.round(v)}</text>`; }
+  let wedge = '';
+  if (f >= .9999) wedge = `<circle cx="${C}" cy="${C}" r="76" fill="${col}"/>`;
+  else if (f > 0) { const a = -f*2*Math.PI, x = C+76*Math.sin(a), y = C-76*Math.cos(a);
+    wedge = `<path d="M${C} ${C} L${C} ${C-76} A76 76 0 ${f>.5?1:0} 0 ${x} ${y} Z" fill="${col}"/>`; }
+  return `<svg viewBox="-24 -24 248 248" role="img" aria-label="${Math.round(left)} ${unit} left on a ${span}-${unit} face" style="color:var(--ink);display:block;width:100%;height:auto">
+  <circle cx="${C}" cy="${C}" r="120" fill="var(--face)"/><circle cx="${C}" cy="${C}" r="94" fill="none" stroke="var(--line)" stroke-width="2"/>${ticks}${nums}${wedge}
+  <circle cx="${C}" cy="${C}" r="${big?30:36}" fill="var(--face)" stroke="var(--line)" stroke-width="2"/><text x="${C}" y="${C-(big?6:7)}" font-size="${big?20:24}" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="currentColor" font-family="Archivo,sans-serif">${hubN}</text><text x="${C}" y="${C+(big?12:15)}" font-size="${big?9:11}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="currentColor" fill-opacity=".7" font-family="Archivo,sans-serif">${hubU}</text></svg>`;
+}
+
+// Whole calendar months, then leftover days, from now until time t
+function md(t) { const n = new Date(); let m = 0;
+  while (true) { const b = new Date(n); b.setMonth(n.getMonth()+m+1); if (b.getTime() <= t) m++; else break; }
+  const base = new Date(n); base.setMonth(n.getMonth()+m); return {m, d: Math.max(0, Math.ceil((t - base.getTime())/864e5 - 1e-9))}; }
+const pl = (n, w) => `${n} ${w}${n===1?'':'s'}`;
+// One rule for every timer: months+days, weeks+days, days, then hours+minutes, then minutes
+function tl(t) { const ms = t - Date.now(); if (ms <= 0) return [];
+  const d = Math.ceil(ms/864e5 - 1e-9);
+  if (ms >= 864e5) { const M = md(t);
+    if (M.m >= 1) return M.d ? [[M.m,'Month'],[M.d,'Day']] : [[M.m,'Month']];
+    if (d > 7) return d%7 ? [[Math.floor(d/7),'Week'],[d%7,'Day']] : [[Math.floor(d/7),'Week']];
+    return [[d,'Day']]; }
+  const h = Math.floor(ms/36e5), m = Math.floor(ms/6e4)%60;
+  return h >= 1 ? [[h,'Hour'],[m,'Minute']] : [[m,'Minute']]; }
+const tlText = t => tl(t).map(([n,w]) => pl(n,w)).join(' ') || 'Passed';
+function parts(ms) { ms = Math.max(0, ms); const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60; return {d,h,m,s}; }
+const fmtDue = dt => dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}) + ', ' + dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+
+// Done: one-time goals stay done; the weekly check is done only for this week's due time
+const isDone = x => x.it.weekly ? x.it.doneThrough === x.t : !!x.it.done;
+function agoText(t) { const ms = Date.now() - t, d = Math.floor(ms/864e5), h = Math.floor(ms/36e5), m = Math.floor(ms/6e4);
+  return d >= 1 ? pl(d,'Day') : h >= 1 ? pl(h,'Hour') : pl(Math.max(1,m),'Minute'); }
+const chk = (x, on) => `<label class="chk"><input type="checkbox" data-done="${esc(x.it.id)}"${on?' checked':''}> ${x.it.weekly?'Done this week':'Done'}</label>`;
+
+function render() {
+  const now = Date.now(), span = state.span||60;
+  const list = state.items.map(it => ({it, t: due(it).getTime()})).sort((a,b) => a.t-b.t);
+  const open = list.filter(x => !isDone(x)), done = list.filter(isDone);
+  const overdue = open.filter(x => x.t <= now);
+  const up = open.filter(x => !x.it.weekly && x.t > now);
+  const starred = open.find(x => x.it.star && x.t > now);
+  const next = starred || up[0];
+  let html = `<div class="wrap"><div class="top"><h1>Goals Countdown</h1><div class="acts">
+    <button id="bEdit" hidden>Edit</button><button class="pri" id="bFull">Full screen</button></div></div>`;
+  if (next) {
+    const ms = next.t-now, p = parts(ms);
+    html += `<section class="hero"><div class="dial">${dialSVG(ms/864e5, span, 400)}</div><div>
+      <button class="star${starred?' on':''}" data-star="${esc(next.it.id)}" aria-label="${starred?'Remove top priority star':'Star as top priority'}">${starred?'★':'☆'}</button><p class="lab">${starred?'★ Top priority':'Next up'}</p><h2>${esc(next.it.name)}</h2>
+      ${p.d<1 ? '<span class="last">LAST DAY!</span>' : ''}<div class="big">${tl(next.t).map(([n,w]) => `<div><span class="num">${n}</span><small>${w}${n===1?'':'s'}</small></div>`).join('')}</div>
+      <p class="due">Due ${esc(fmtDue(due(next.it)))}</p>${chk(next, false)}</div></section>`;
+  } else html += `<section class="hero"><div><h2>${done.length ? 'All caught up!' : 'No upcoming deadlines'}</h2><p class="due">Tap “Edit deadlines” to add one.</p></div></section>`;
+  const card = (x, px, wk) => {
+    const ms = x.t-now, p = parts(ms), late = ms <= 0;
+    const left = late ? `Overdue by ${agoText(x.t)}` : tlText(x.t);
+    return `<div class="card${late?' overdue':''}${wk?' wk':''}${!late&&p.d<1?' urgent':''}"><button class="star" data-star="${esc(x.it.id)}" aria-label="Star as top priority">☆</button>${wk?`<span class="tag">Every ${new Date(due(x.it).getTime()-6e4).toLocaleDateString(undefined,{weekday:'long'})}${x.it.time==='00:00'?' by midnight':''}</span>`:''}${late?'<span class="last sm od">OVERDUE</span>':''}<div class="dial">${dialSVG(ms/864e5, wk?7:span, px)}</div><h3>${esc(x.it.name)}</h3><div class="left${!late&&tl(x.t).length>1?' mo':''}">${left}</div>${!late&&p.d<1?'<span class="last sm">LAST DAY!</span>':''}<div class="when">${esc(fmtDue(due(x.it)))}</div>${chk(x, false)}${!late&&dl&&!wk?`<button class="ics" data-id="${esc(x.it.id)}" style="margin-top:8px;font-size:14px;min-height:40px">Calendar file</button>`:''}</div>`;
+  };
+  // Overdue first, then every other open goal soonest first; all the same size
+  const rest = overdue.concat(open.filter(x => x !== next && x.t > now));
+  html += `<div class="grid">` + rest.map(x => card(x, 180, !!x.it.weekly)).join('') + `</div>`;
+  if (done.length) html += `<details class="donebox"${done.length<=3?' open':''}><summary>Done (${done.length})</summary>` + done.map(x => `<div class="drow">${chk(x, true)}<span class="dn">${esc(x.it.name)}</span><span class="dw">${x.it.weekly ? 'Back ' + esc(new Date(x.t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})) : 'Was due ' + esc(fmtDue(due(x.it)))}</span></div>`).join('') + `</details>`;
+  html += `<p class="note">${lastLoad?`Updated ${esc(new Date(lastLoad).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}${loadOk?'':' (offline, showing the last list)'}. `:''}Changes are made on the phones and show up here within a few minutes. Read the dials like a Time Timer: the numbers are days (the face switches to 24 hours on the last day and 60 minutes in the last hour), and the colored disk covers the time left, and each face zooms to fit (7, 14, 30, 60 or 90 days), with the unit printed in the center. Colors: green over a month, light green under a month, yellow under a week, orange under 3 days, red on the last day. Tick Done when a goal is finished; anything past due and not done shows as Overdue at the top. The weekly check comes back each week.</p></div>`;
+  html += `<div class="panel" id="panel"><div class="sheet" role="dialog" aria-label="Edit deadlines"><h2>Edit deadlines</h2><p class="msg" style="margin:0">Changes save to this page, so they show up on every device you open it on. Tick “Weekly” for a reminder that repeats.</p>
+    <div id="rows"></div><button id="bAdd">+ Add deadline</button>
+    <label style="display:block;margin-top:14px;font-weight:600">Full dial means<select id="span" style="margin-top:6px">${[30,60,90,120].map(n=>`<option value="${n}"${n==span?' selected':''}>${n} days or more left</option>`).join('')}</select></label>
+    <div class="foot"><button id="bCancel">Cancel</button><button class="pri" id="bSave">Save</button></div><div class="msg" id="msg"></div></div></div>`;
+  app.innerHTML = html;
+  bind();
+}
+
+let draft = null;
+function rowsHTML() { return draft.map((it,i) => `<div class="row"><input aria-label="Deadline name" data-i="${i}" data-k="name" value="${esc(it.name)}" placeholder="e.g. Common App to State U"><input type="date" aria-label="Date" data-i="${i}" data-k="date" value="${esc(it.date)}"><input type="time" aria-label="Time" data-i="${i}" data-k="time" value="${esc(it.time||'23:59')}"><label><input type="checkbox" data-i="${i}" data-k="weekly"${it.weekly?' checked':''}>Weekly</label><button aria-label="Remove" data-del="${i}">✕</button></div>`).join(''); }
+function openPanel() { draft = state.items.map(x => ({...x})); document.getElementById('rows').innerHTML = rowsHTML(); document.getElementById('panel').classList.add('on'); }
+
+function bind() {
+  const g = id => document.getElementById(id);
+  g('bEdit').onclick = openPanel;
+  g('bFull').onclick = async () => { document.body.classList.toggle('kiosk');
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (e) {}
+    try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} };
+  g('bCancel').onclick = () => g('panel').classList.remove('on');
+  g('rows').oninput = e => { const t = e.target; if (t.dataset.k) draft[+t.dataset.i][t.dataset.k] = t.type==='checkbox' ? t.checked : t.value; };
+  g('rows').onclick = e => { const d = e.target.dataset.del; if (d !== undefined) { draft.splice(+d,1); g('rows').innerHTML = rowsHTML(); } };
+  g('bAdd').onclick = () => { draft.push({id:'d'+Date.now().toString(36), name:'', date:'', time:'23:59'}); g('rows').innerHTML = rowsHTML(); };
+  g('bSave').onclick = save;
+  app.querySelectorAll('.ics').forEach(b => b.onclick = () => ics(b.dataset.id));
+  app.querySelectorAll('[data-star]').forEach(b => b.onclick = () => setStar(b.dataset.star));
+  app.querySelectorAll('[data-done]').forEach(b => b.onchange = () => setDone(b.dataset.done, b.checked));
+}
+
+function buildDoc(s) {
+  const json = JSON.stringify(s).replace(/</g,'\\u003c');
+  return '<!DOCTYPE html>\n<html lang="en"><head>' + HEAD + '\n<style id="css">' + CSS + '</style></head>\n<body><div id="app"><p style="padding:24px">Loading your countdown…</p></div>\n<script type="application/json" id="state">' + json + '<\/script>\n<script>' + SRC + '<\/script>\n</body></html>';
+}
+
+// Star one goal as top priority (tap again to unstar); it becomes the big card
+async function setStar(id) { return commit(state.items.map(x => ({...x, star: x.id === id ? !x.star : false}))); }
+// Tick or untick Done; for the weekly check this covers only the current week
+async function setDone(id, on) {
+  return commit(state.items.map(x => x.id !== id ? x : x.weekly
+    ? {...x, doneThrough: on ? due(x).getTime() : 0}
+    : {...x, done: on, star: on ? false : x.star}));
+}
+async function commit(items) {
+  const next = {span: state.span || 60, items};
+  if (art) { try { localStorage.removeItem('cdc-state'); } catch (e) {} try { await art.publish(buildDoc(next)); return; } catch (e) {} }
+  state = {...next, savedLocal: true};
+  try { localStorage.setItem('cdc-state', JSON.stringify(state)); } catch (e) {}
+  render();
+}
+
+async function save() {
+  const msg = document.getElementById('msg');
+  const items = draft.filter(x => x.name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x => ({id:x.id, name:x.name.trim().slice(0,80), date:x.date, time:/^\d{2}:\d{2}$/.test(x.time)?x.time:'23:59', weekly:!!x.weekly, star:!!x.star, done:!!x.done, doneThrough:x.doneThrough||0}));
+  if (!items.length && draft.length) { msg.textContent = 'Add a name and a date for each deadline.'; return; }
+  const next = {span: +document.getElementById('span').value || 60, items};
+  if (art) {
+    msg.textContent = 'Saving…';
+    try { localStorage.removeItem('cdc-state'); } catch (e) {}
+    try { await art.publish(buildDoc(next)); return; }
+    catch (e) { msg.textContent = 'Could not save to the page (' + (e && e.code || 'error') + '). Saved on this device only.'; }
+  }
+  state = {...next, savedLocal: true};
+  try { localStorage.setItem('cdc-state', JSON.stringify(state)); } catch (e) {}
+  setTimeout(render, art ? 1200 : 0);
+}
+
+async function ics(id) {
+  const it = state.items.find(x => x.id === id); if (!it || !dl) return;
+  const p = n => String(n).padStart(2,'0'), d = due(it);
+  const stamp = x => x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00';
+  const end = new Date(d.getTime()+30*6e4), clean = it.name.replace(/[,;\\\n]/g,' ');
+  const txt = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Deadline Countdown//EN','BEGIN:VEVENT','UID:'+it.id+'@countdown','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(d),'DTEND:'+stamp(end),'SUMMARY:DUE: '+clean,
+    'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY','DESCRIPTION:One week left: '+clean,'END:VALARM','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Due tomorrow: '+clean,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  try { await dl.save({filename: clean.replace(/[^\w ]+/g,'').trim().replace(/ +/g,'-') + '.ics', data: txt}); } catch (e) {}
+}
+
+render();
+refresh().then(render);
+setInterval(() => refresh().then(render), 5 * 60 * 1000);
+setInterval(render, 1000);
+
+}
+</script>
+</body></html>

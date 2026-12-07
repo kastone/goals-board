@@ -1,0 +1,49 @@
+{
+ "span": 60,
+ "items": [
+  {
+   "id": "w1",
+   "name": "Portal and email check",
+   "date": "2026-12-08",
+   "time": "00:00",
+   "weekly": true
+  },
+  {
+   "id": "m1",
+   "name": "MSU personal statement",
+   "date": "2026-12-09",
+   "time": "23:59",
+   "star": true
+  },
+  {
+   "id": "b1",
+   "name": "Blair non-music application items uploaded",
+   "date": "2026-12-18",
+   "time": "23:59"
+  },
+  {
+   "id": "b2",
+   "name": "Blair prescreen goal date",
+   "date": "2026-12-18",
+   "time": "23:59"
+  },
+  {
+   "id": "b3",
+   "name": "Blair prescreen uploads",
+   "date": "2026-12-27",
+   "time": "23:59"
+  },
+  {
+   "id": "p1",
+   "name": "Peabody recs",
+   "date": "2027-01-01",
+   "time": "23:59"
+  },
+  {
+   "id": "u1",
+   "name": "UNCG Honors app essay",
+   "date": "2027-03-01",
+   "time": "23:59"
+  }
+ ]
+}

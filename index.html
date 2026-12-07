@@ -39,6 +39,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .card .dial{max-width:190px}
 .star{position:absolute;top:8px;right:8px;width:44px;min-height:44px;padding:0;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);border-radius:50%}
 .star.on{color:#f5b800}
+.card.topc{box-shadow:0 0 0 3px var(--ink)}.toptag{display:inline-block;font-weight:800;font-size:14px;margin-bottom:6px}
 .star,.chk,.ics,#panel{display:none!important}.star.on{display:block!important;pointer-events:none}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-weight:600;cursor:pointer}
 .chk input{width:22px;height:22px;accent-color:#2fa84f}
@@ -154,20 +155,17 @@ function render() {
   const next = starred || up[0];
   let html = `<div class="wrap"><div class="top"><h1>Goals Countdown</h1><div class="acts">
     <button id="bEdit" hidden>Edit</button><button class="pri" id="bFull">Full screen</button></div></div>`;
-  if (next) {
-    const ms = next.t-now, p = parts(ms);
-    html += `<section class="hero"><div class="dial">${dialSVG(ms/864e5, span, 400)}</div><div>
-      <button class="star${starred?' on':''}" data-star="${esc(next.it.id)}" aria-label="${starred?'Remove top priority star':'Star as top priority'}">${starred?'★':'☆'}</button><p class="lab">${starred?'★ Top priority':'Next up'}</p><h2>${esc(next.it.name)}</h2>
-      ${p.d<1 ? '<span class="last">LAST DAY!</span>' : ''}<div class="big">${tl(next.t).map(([n,w]) => `<div><span class="num">${n}</span><small>${w}${n===1?'':'s'}</small></div>`).join('')}</div>
-      <p class="due">Due ${esc(fmtDue(due(next.it)))}</p>${chk(next, false)}</div></section>`;
-  } else html += `<section class="hero"><div><h2>${done.length ? 'All caught up!' : 'No upcoming deadlines'}</h2><p class="due">Tap “Edit deadlines” to add one.</p></div></section>`;
+  // Board view: the top goal is a card like the rest (first in line, outlined), not a big banner
+  if (!next) {
+html += `<section class="hero"><div><h2>${done.length ? 'All caught up!' : 'No upcoming deadlines'}</h2><p class="due">Add one from a phone.</p></div></section>`;
+  }
   const card = (x, px, wk) => {
     const ms = x.t-now, p = parts(ms), late = ms <= 0;
     const left = late ? `Overdue by ${agoText(x.t)}` : tlText(x.t);
-    return `<div class="card${late?' overdue':''}${wk?' wk':''}${!late&&p.d<1?' urgent':''}"><button class="star" data-star="${esc(x.it.id)}" aria-label="Star as top priority">☆</button>${wk?`<span class="tag">Every ${new Date(due(x.it).getTime()-6e4).toLocaleDateString(undefined,{weekday:'long'})}${x.it.time==='00:00'?' by midnight':''}</span>`:''}${late?'<span class="last sm od">OVERDUE</span>':''}<div class="dial">${dialSVG(ms/864e5, wk?7:span, px)}</div><h3>${esc(x.it.name)}</h3><div class="left${!late&&tl(x.t).length>1?' mo':''}">${left}</div>${!late&&p.d<1?'<span class="last sm">LAST DAY!</span>':''}<div class="when">${esc(fmtDue(due(x.it)))}</div>${chk(x, false)}${!late&&dl&&!wk?`<button class="ics" data-id="${esc(x.it.id)}" style="margin-top:8px;font-size:14px;min-height:40px">Calendar file</button>`:''}</div>`;
+    return `<div class="card${late?' overdue':''}${wk?' wk':''}${!late&&p.d<1?' urgent':''}${x===next?' topc':''}">${x===next?`<span class="toptag">${starred?'★ Top priority':'Next up'}</span>`:''}${wk?`<span class="tag">Every ${new Date(due(x.it).getTime()-6e4).toLocaleDateString(undefined,{weekday:'long'})}${x.it.time==='00:00'?' by midnight':''}</span>`:''}${late?'<span class="last sm od">OVERDUE</span>':''}<div class="dial">${dialSVG(ms/864e5, wk?7:span, px)}</div><h3>${esc(x.it.name)}</h3><div class="left${!late&&tl(x.t).length>1?' mo':''}">${left}</div>${!late&&p.d<1?'<span class="last sm">LAST DAY!</span>':''}<div class="when">${esc(fmtDue(due(x.it)))}</div>${chk(x, false)}${!late&&dl&&!wk?`<button class="ics" data-id="${esc(x.it.id)}" style="margin-top:8px;font-size:14px;min-height:40px">Calendar file</button>`:''}</div>`;
   };
   // Overdue first, then every other open goal soonest first; all the same size
-  const rest = overdue.concat(open.filter(x => x !== next && x.t > now));
+  const rest = overdue.concat(next ? [next] : [], open.filter(x => x !== next && x.t > now));
   html += `<div class="grid">` + rest.map(x => card(x, 180, !!x.it.weekly)).join('') + `</div>`;
   if (done.length) html += `<details class="donebox"${done.length<=3?' open':''}><summary>Done (${done.length})</summary>` + done.map(x => `<div class="drow">${chk(x, true)}<span class="dn">${esc(x.it.name)}</span><span class="dw">${x.it.weekly ? 'Back ' + esc(new Date(x.t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})) : 'Was due ' + esc(fmtDue(due(x.it)))}</span></div>`).join('') + `</details>`;
   html += `<p class="note">${lastLoad?`Updated ${esc(new Date(lastLoad).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}${loadOk?'':' (offline, showing the last list)'}. `:''}Changes are made on the phones and show up here within a few minutes. Read the dials like a Time Timer: the numbers are days (the face switches to 24 hours on the last day and 60 minutes in the last hour), and the colored disk covers the time left, and each face zooms to fit (7, 14, 30, 60 or 90 days), with the unit printed in the center. Colors: green over a month, light green under a month, yellow under a week, orange under 3 days, red on the last day. Tick Done when a goal is finished; anything past due and not done shows as Overdue at the top. The weekly check comes back each week.</p></div>`;

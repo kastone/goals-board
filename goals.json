@@ -10,10 +10,11 @@
   },
   {
    "id": "m1",
-   "name": "MSU personal statement",
+   "name": "MSU persStmt",
    "date": "2026-12-09",
    "time": "23:59",
-   "star": true
+   "star": true,
+   "weekly": false
   },
   {
    "id": "b1",

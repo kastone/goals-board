@@ -28,7 +28,9 @@
    "id": "b2",
    "name": "Blair prescreen goal date",
    "date": "2026-12-18",
-   "time": "23:59"
+   "time": "23:59",
+   "done": true,
+   "star": false
   },
   {
    "id": "b3",

@@ -34,7 +34,9 @@
    "id": "b3",
    "name": "Blair prescreen uploads",
    "date": "2026-12-27",
-   "time": "23:59"
+   "time": "23:59",
+   "done": true,
+   "star": false
   },
   {
    "id": "p1",

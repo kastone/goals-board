@@ -20,7 +20,9 @@
    "id": "b1",
    "name": "Blair non-music application items uploaded",
    "date": "2026-12-18",
-   "time": "23:59"
+   "time": "23:59",
+   "done": true,
+   "star": false
   },
   {
    "id": "b2",

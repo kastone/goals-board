@@ -8,6 +8,14 @@
    "time": "23:59",
    "weekly": true,
    "addedBy": "iPhone"
+  },
+  {
+   "id": "gmxffw3ty",
+   "name": "Do photos for calendar",
+   "date": "2026-12-09",
+   "time": "23:59",
+   "weekly": false,
+   "addedBy": "iPhone"
   }
  ]
 }

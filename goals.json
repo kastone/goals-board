@@ -45,7 +45,9 @@
    "id": "p1",
    "name": "Peabody recs",
    "date": "2027-01-01",
-   "time": "23:59"
+   "time": "23:59",
+   "done": true,
+   "star": false
   },
   {
    "id": "u1",

@@ -23,7 +23,9 @@
    "date": "2026-12-11",
    "time": "23:59",
    "weekly": false,
-   "addedBy": "iPhone"
+   "addedBy": "iPhone",
+   "done": true,
+   "star": false
   },
   {
    "id": "gmy5xhkmp",

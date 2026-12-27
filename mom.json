@@ -42,6 +42,14 @@
    "time": "23:59",
    "weekly": false,
    "addedBy": "iPhone"
+  },
+  {
+   "id": "gmy5zi4pu",
+   "name": "Look for scholarship ops",
+   "date": "2027-01-03",
+   "time": "23:59",
+   "weekly": true,
+   "addedBy": "iPhone"
   }
  ]
 }
